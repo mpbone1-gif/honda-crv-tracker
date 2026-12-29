@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CR-V Tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Honda CR-V Service Tracker</title>
+<style>
+:root{--navy:#172b3a;--blue:#2c607b;--bg:#f2f5f7;--card:#fff;--text:#18232c;--muted:#64727d;--green:#247a50;--amber:#a96912;--red:#b23a36;--line:#e1e7eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{background:var(--navy);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 18px}
+header .eyebrow{opacity:.75;font-size:12px;text-transform:uppercase;letter-spacing:1.2px}header h1{font-size:23px;margin:5px 0 3px}header p{margin:0;color:#d6e0e7;font-size:13px}
+main{max-width:720px;margin:auto;padding:16px}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:5px;min-width:54px}nav button span{display:block;font-size:19px;margin-bottom:2px}nav button.active{color:var(--blue);font-weight:700}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #10203008}
+.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:4px}.section-title{font-size:17px;margin:20px 2px 10px}
+.status{display:inline-block;padding:5px 9px;border-radius:30px;font-size:12px;font-weight:700}.green{background:#e4f3ea;color:var(--green)}.amber{background:#fff1d9;color:var(--amber)}.red{background:#fbe7e5;color:var(--red)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row + .row{margin-top:9px}
+button,.button{cursor:pointer}.primary{border:0;border-radius:10px;background:var(--blue);color:white;padding:12px 15px;font-weight:650;width:100%;font-size:15px}.secondary{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:9px;padding:9px 12px;font-weight:600}.danger{color:var(--red);border-color:#efcecb}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cfd9df;border-radius:10px;background:#fff;font:16px inherit;color:var(--text)}textarea{min-height:72px;resize:vertical}
+form .primary{margin-top:14px}.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}.item h3{font-size:15px;margin:0 0 4px}.item p{font-size:13px;color:var(--muted);margin:3px 0}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}.hint{font-size:12px;color:var(--muted);line-height:1.45}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#172b3a;color:#fff;padding:10px 15px;border-radius:20px;font-size:13px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Personal maintenance log</div><h1>Honda CR‑V Service Tracker</h1><p>2014 · 1.6 i-DTEC diesel</p></header>
+<main>
+<section id="dashboard" class="page active">
+ <div class="grid">
+  <div class="card stat"><small>Current mileage</small><strong id="dashMileage">98,000</strong><small>miles</small></div>
+  <div class="card stat"><small>Next oil change</small><strong id="nextOil">101,000</strong><small>miles target</small></div>
+ </div>
+ <div class="card">
+  <div class="row"><b>Service status</b><span id="oilStatus" class="status green">On track</span></div>
+  <p class="muted" id="oilProgressText" style="font-size:13px">3,000 miles since last recorded oil change.</p>
+  <div style="height:8px;background:#e8edf0;border-radius:9px;overflow:hidden"><div id="oilProgress" style="height:8px;background:#247a50;width:50%;border-radius:9px"></div></div>
+  <p class="hint">Planning target is 6,000 miles after the last oil change. Follow the service schedule and oil specification in your Honda handbook.</p>
+ </div>
+ <div class="section-title">Vehicle snapshot</div>
+ <div class="card">
+  <div class="row"><span class="muted">Registration</span><b>HK04 UED</b></div>
+  <div class="row"><span class="muted">Last oil change</span><b>Approx. 95,000 mi · Sep 2026</b></div>
+  <div class="row"><span class="muted">Oil</span><b>Westway Honda-specific 0W-30</b></div>
+  <div class="row"><span class="muted">Oil filter</span><b>MAHLE</b></div>
+  <div class="row"><span class="muted">MOT record</span><b>Jul 2026 · 91,000 mi</b></div>
+ </div>
+ <div class="section-title">Quick actions</div>
+ <div class="grid"><button class="secondary" onclick="showPage('log')">＋ Log a service</button><button class="secondary" onclick="showPage('reminders')">＋ Add reminder</button></div>
+ <div class="section-title">Upcoming checks</div><div id="upcoming" class="card"></div>
+</section>
+
+<section id="log" class="page">
+ <div class="section-title" style="margin-top:4px">Maintenance history</div>
+ <div class="card">
+  <form id="serviceForm">
+   <b>Record a service or repair</b>
+   <label>Work carried out</label><input id="sWork" required placeholder="e.g. Engine oil and filter">
+   <div class="grid"><div><label>Date</label><input id="sDate" type="date" required></div><div><label>Mileage</label><input id="sMiles" type="number" min="0" required placeholder="98000"></div></div>
+   <label>Parts, oil or details</label><textarea id="sDetails" placeholder="Brand, grade, part number, supplier..."></textarea>
+   <div class="grid"><div><label>Cost (£)</label><input id="sCost" type="number" min="0" step=".01" placeholder="0"></div><div><label>Category</label><select id="sCategory"><option>Service</option><option>Repair</option><option>Inspection</option><option>MOT</option><option>Tyres</option><option>Other</option></select></div></div>
+   <button class="primary">Save to history</button>
+  </form>
+ </div>
+ <div id="serviceList" class="card"></div>
+</section>
+
+<section id="parts" class="page">
+ <div class="section-title" style="margin-top:4px">Parts & fluids register</div>
+ <div class="card">
+  <form id="partForm">
+   <b>Add a part or fluid</b>
+   <label>Item</label><input id="pName" required placeholder="e.g. Engine oil">
+   <div class="grid"><div><label>Brand</label><input id="pBrand" placeholder="Westway"></div><div><label>Part number</label><input id="pNumber" placeholder="If known"></div></div>
+   <label>Specification / notes</label><input id="pSpec" placeholder="e.g. Honda-specific 0W-30">
+   <label>Supplier</label><input id="pSupplier" placeholder="e.g. Westway Oils">
+   <button class="primary">Save part</button>
+  </form>
+ </div>
+ <div id="partList" class="card"></div>
+</section>
+
+<section id="reminders" class="page">
+ <div class="section-title" style="margin-top:4px">Reminders</div>
+ <div class="card"><p class="hint">Add dates or mileage targets for MOT, road tax, servicing, tyres and other jobs. These are in-app reminders; this starter version does not send push notifications.</p>
+  <form id="reminderForm">
+   <b>New reminder</b>
+   <label>Reminder</label><input id="rTitle" required placeholder="e.g. MOT due">
+   <div class="grid"><div><label>Due date</label><input id="rDate" type="date"></div><div><label>Due mileage</label><input id="rMiles" type="number" min="0" placeholder="Optional"></div></div>
+   <label>Notes</label><input id="rNotes" placeholder="Optional">
+   <button class="primary">Add reminder</button>
+  </form>
+ </div>
+ <div id="reminderList" class="card"></div>
+</section>
+
+<section id="vehicle" class="page">
+ <div class="section-title" style="margin-top:4px">Vehicle details</div>
+ <div class="card"><form id="vehicleForm">
+  <label>Current mileage</label><input id="vMiles" type="number" min="0" value="98000" required>
+  <label>Registration</label><input id="vReg" value="HK04 UED">
+  <label>Vehicle</label><input id="vName" value="2014 Honda CR-V 1.6 i-DTEC">
+  <label>Last oil change mileage</label><input id="vOilMiles" type="number" min="0" value="95000">
+  <label>Oil change date (approximate)</label><input id="vOilDate" type="date" value="2026-09-15">
+  <label>Oil and filter used</label><textarea id="vOil" >Westway Honda-specific 0W-30; MAHLE oil filter</textarea>
+  <button class="primary">Save vehicle details</button>
+ </form></div>
+ <div class="card"><b>Backup your records</b><p class="hint">Your records are saved on this device in this browser. Export a JSON backup regularly, especially before changing phones or clearing browser data.</p><button class="secondary" style="width:100%" onclick="exportData()">Export backup</button><label class="secondary" style="display:block;text-align:center;margin-top:10px">Import backup<input type="file" accept="application/json" onchange="importData(event)" style="display:none"></label></div>
+ <div class="card"><b>Data & privacy</b><p class="hint">This tracker stores your entries locally on your device. It does not send vehicle or personal information to a server.</p><button class="secondary danger" style="width:100%" onclick="resetData()">Reset all tracker data</button></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Home</button>
+ <button data-page="log" onclick="showPage('log')"><span>▤</span>History</button>
+ <button data-page="parts" onclick="showPage('parts')"><span>⚙</span>Parts</button>
+ <button data-page="reminders" onclick="showPage('reminders')"><span>◷</span>Reminders</button>
+ <button data-page="vehicle" onclick="showPage('vehicle')"><span>🚙</span>Vehicle</button>
+</nav>
+<div id="toast"></div>
+<script>
+const KEY='crvServiceTrackerV1';
+const initial={
+ vehicle:{miles:98000,reg:'HK04 UED',name:'2014 Honda CR-V 1.6 i-DTEC',oilMiles:95000,oilDate:'2026-09-15',oil:'Westway Honda-specific 0W-30; MAHLE oil filter'},
+ services:[{id:1,work:'Engine oil and filter changed (approx.)',date:'2026-09-15',miles:95000,details:'Westway Honda-specific 0W-30; MAHLE oil filter. Restore CSL had previously been used; not planned for next oil change.',cost:'',category:'Service'}],
+ parts:[{id:1,name:'Engine oil',brand:'Westway',number:'',spec:'Honda-specific 0W-30 (confirm required ACEA/API specification in handbook)',supplier:'Westway Oils'},{id:2,name:'Oil filter',brand:'MAHLE',number:'',spec:'Oil filter',supplier:''}],
+ reminders:[{id:1,title:'Plan oil and filter change',date:'',miles:101000,notes:'Suggested planning target: 6,000 miles after approx. 95,000-mile oil change.'}]
+};
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(initial)}catch(e){return JSON.parse(JSON.stringify(initial))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2100)}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0)}
+function render(){
+ const v=data.vehicle, last=Number(v.oilMiles)||0, current=Number(v.miles)||0, target=last+6000, used=Math.max(0,current-last), remain=target-current;
+ document.getElementById('dashMileage').textContent=current.toLocaleString();
+ document.getElementById('nextOil').textContent=target.toLocaleString();
+ let status=document.getElementById('oilStatus');status.className='status '+(remain<0?'red':remain<=500?'amber':'green');status.textContent=remain<0?'Due / overdue':remain<=500?'Approaching':'On track';
+ document.getElementById('oilProgressText').textContent=`${used.toLocaleString()} miles since last recorded oil change · ${remain>=0?remain.toLocaleString()+' miles to planning target':Math.abs(remain).toLocaleString()+' miles past planning target'}.`;
+ document.getElementById('oilProgress').style.width=Math.min(100,Math.max(0,used/6000*100))+'%';
+ let upcoming=data.reminders.filter(r=>!r.done).sort((a,b)=>(a.miles||Infinity)-(b.miles||Infinity));
+ document.getElementById('upcoming').innerHTML=upcoming.length?upcoming.slice(0,4).map(r=>`<div class="item"><h3>${esc(r.title)}</h3><p>${r.miles?Number(r.miles).toLocaleString()+' miles':''}${r.date?(r.miles?' · ':'')+esc(r.date):''}</p></div>`).join(''):'<div class="empty">No upcoming reminders.</div>';
+ document.getElementById('serviceList').innerHTML=data.services.length?data.services.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(s=>`<div class="item"><div class="row"><h3>${esc(s.work)}</h3><button class="secondary danger" onclick="removeItem('services',${s.id})">Delete</button></div><p>${esc(s.date)} · ${Number(s.miles||0).toLocaleString()} miles · ${esc(s.category)}</p><p>${esc(s.details)}</p><p>${s.cost?'£'+esc(s.cost):''}</p></div>`).join(''):'<div class="empty">No service records yet.</div>';
+ document.getElementById('partList').innerHTML=data.parts.length?data.parts.map(p=>`<div class="item"><div class="row"><h3>${esc(p.name)}</h3><button class="secondary danger" onclick="removeItem('parts',${p.id})">Delete</button></div><p>${esc(p.brand)} ${p.number?'· '+esc(p.number):''}</p><p>${esc(p.spec)}</p><p>Supplier: ${esc(p.supplier)}</p></div>`).join(''):'<div class="empty">No parts saved yet.</div>';
+ document.getElementById('reminderList').innerHTML=data.reminders.length?data.reminders.map(r=>`<div class="item"><div class="row"><h3>${esc(r.title)}</h3><div><button class="secondary" onclick="toggleDone(${r.id})">${r.done?'Reopen':'Done'}</button> <button class="secondary danger" onclick="removeItem('reminders',${r.id})">×</button></div></div><p>${r.date?'Due '+esc(r.date):''}${r.miles?(r.date?' · ':'')+'At '+Number(r.miles).toLocaleString()+' miles':''}</p><p>${esc(r.notes)} ${r.done?'<b>· Completed</b>':''}</p></div>`).join(''):'<div class="empty">No reminders saved.</div>';
+}
+function removeItem(k,id){if(confirm('Delete this entry?')){data[k]=data[k].filter(x=>x.id!==id);save()}}
+function toggleDone(id){let r=data.reminders.find(x=>x.id===id);if(r){r.done=!r.done;save()}}
+document.getElementById('serviceForm').addEventListener('submit',e=>{e.preventDefault();let s={id:Date.now(),work:sWork.value,date:sDate.value,miles:Number(sMiles.value),details:sDetails.value,cost:sCost.value,category:sCategory.value};data.services.push(s);if(/oil/i.test(s.work)){data.vehicle.oilMiles=s.miles;data.vehicle.oilDate=s.date;data.vehicle.oil=s.details||data.vehicle.oil}data.vehicle.miles=Math.max(data.vehicle.miles,s.miles);e.target.reset();sDate.value=new Date().toISOString().slice(0,10);save();showToast('Service saved')});
+document.getElementById('partForm').addEventListener('submit',e=>{e.preventDefault();data.parts.push({id:Date.now(),name:pName.value,brand:pBrand.value,number:pNumber.value,spec:pSpec.value,supplier:pSupplier.value});e.target.reset();save();showToast('Part saved')});
+document.getElementById('reminderForm').addEventListener('submit',e=>{e.preventDefault();data.reminders.push({id:Date.now(),title:rTitle.value,date:rDate.value,miles:rMiles.value?Number(rMiles.value):null,notes:rNotes.value,done:false});e.target.reset();save();showToast('Reminder added')});
+document.getElementById('vehicleForm').addEventListener('submit',e=>{e.preventDefault();data.vehicle={miles:Number(vMiles.value),reg:vReg.value,name:vName.value,oilMiles:Number(vOilMiles.value),oilDate:vOilDate.value,oil:vOil.value};save();showToast('Vehicle details saved')});
+function fillVehicle(){let v=data.vehicle;vMiles.value=v.miles;vReg.value=v.reg;vName.value=v.name;vOilMiles.value=v.oilMiles;vOilDate.value=v.oilDate;vOil.value=v.oil}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='honda-crv-service-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.vehicle||!Array.isArray(x.services)||!Array.isArray(x.parts)||!Array.isArray(x.reminders))throw Error();data=x;save();fillVehicle();showToast('Backup imported')}catch(e){alert('That backup file could not be read.')}};r.readAsText(f)}
+function resetData(){if(confirm('This permanently clears the tracker data saved in this browser. Export a backup first if needed.')){data=JSON.parse(JSON.stringify(initial));save();fillVehicle()}}
+document.getElementById('sDate').value=new Date().toISOString().slice(0,10);
+fillVehicle();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
